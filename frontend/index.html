@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>井盖英雄榜 - 记录每一块井盖的故事</title>
+  <meta name="description" content="发现、记录、分享全国井盖信息，按生产日期排名，探索井盖背后的历史">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔘</text></svg>">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      line-height: 1.6;
+    }
+    
+    /* 导航栏 */
+    .navbar {
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+    }
+    
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+    
+    .btn {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: var(--gray-700);
+      border: 1px solid var(--gray-300);
+    }
+    
+    .btn-outline:hover {
+      background: var(--gray-50);
+    }
+    
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    
+    /* 主容器 */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    
+    /* 统计卡片 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .stat-card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .stat-label {
+      color: var(--gray-500);
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+    
+    /* 筛选区 */
+    .filter-section {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 1.5rem;
+    }
+    
+    .filter-title {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    
+    .form-group label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+    
+    .form-control {
+      padding: 0.625rem 0.75rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      transition: border-color 0.2s;
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    
+    /* 井盖列表 */
+    .manhole-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    
+    .manhole-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .manhole-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .manhole-image {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      background: var(--gray-100);
+    }
+    
+    .manhole-info {
+      padding: 1rem;
+    }
+    
+    .manhole-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--primary);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    
+    .manhole-location {
+      color: var(--gray-600);
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .manhole-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+    
+    .manhole-rank {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      background: rgba(0,0,0,0.7);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .manhole-card-wrapper {
+      position: relative;
+    }
+    
+    /* 模态框 */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: 1rem;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    
+    .modal-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--gray-200);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray-400);
+      padding: 0.25rem;
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+    }
+    
+    /* 详情页 */
+    .detail-image {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      background: var(--gray-100);
+      border-radius: 0.5rem;
+    }
+    
+    .detail-section {
+      margin-top: 1.5rem;
+    }
+    
+    .detail-section h3 {
+      font-size: 1rem;
+      color: var(--gray-500);
+      margin-bottom: 0.5rem;
+    }
+    
+    /* 评论区 */
+    .comment-item {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    
+    .comment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+    
+    .comment-author {
+      font-weight: 500;
+    }
+    
+    .comment-time {
+      font-size: 0.75rem;
+      color: var(--gray-400);
+    }
+    
+    .comment-content {
+      color: var(--gray-700);
+    }
+    
+    .comment-actions {
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 1rem;
+      font-size: 0.75rem;
+    }
+    
+    .comment-actions button {
+      background: none;
+      border: none;
+      color: var(--gray-500);
+      cursor: pointer;
+      padding: 0;
+    }
+    
+    .comment-actions button:hover {
+      color: var(--primary);
+    }
+    
+    .replies {
+      margin-left: 1.5rem;
+      border-left: 2px solid var(--gray-200);
+      padding-left: 1rem;
+      margin-top: 0.5rem;
+    }
+    
+    .comment-form {
+      margin-top: 1rem;
+    }
+    
+    .comment-form textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--gray-300);
+      border-radius: 0.5rem;
+      resize: vertical;
+      min-height: 80px;
+    }
+    
+    /* 上传表单 */
+    .upload-form .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .photo-upload {
+      border: 2px dashed var(--gray-300);
+      border-radius: 0.75rem;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    
+    .photo-upload:hover {
+      border-color: var(--primary);
+    }
+    
+    .photo-upload.has-image {
+      padding: 0;
+      border-style: solid;
+    }
+    
+    .photo-upload img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 0.5rem;
+    }
+    
+    .photo-upload-icon {
+      font-size: 3rem;
+      color: var(--gray-300);
+    }
+    
+    .photo-upload-text {
+      color: var(--gray-500);
+      margin-top: 0.5rem;
+    }
+    
+    /* 分页 */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+    
+    .pagination button {
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--gray-300);
+      background: white;
+      border-radius: 0.5rem;
+      cursor: pointer;
+    }
+    
+    .pagination button.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .pagination button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .nav-links {
+        gap: 0.5rem;
+      }
+      
+      .btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+      }
+      
+      .manhole-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .filter-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    /* 加载动画 */
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--gray-400);
+    }
+    
+    .spinner {
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      width: 2rem;
+      height: 2rem;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Toast提示 */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--gray-800);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.5rem;
+      z-index: 2000;
+      animation: slideUp 0.3s ease;
+    }
+    
+    .toast.success { background: var(--success); }
+    .toast.error { background: var(--danger); }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 1rem); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    
+    /* 英雄榜 */
+    .hero-list {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      overflow: hidden;
+    }
+    
+    .hero-list-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    
+    .hero-list-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    
+    .hero-item {
+      display: flex;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--gray-100);
+      gap: 1rem;
+    }
+    
+    .hero-item:hover {
+      background: var(--gray-50);
+    }
+    
+    .hero-rank {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.875rem;
+    }
+    
+    .hero-rank.gold { background: #fbbf24; color: white; }
+    .hero-rank.silver { background: #9ca3af; color: white; }
+    .hero-rank.bronze { background: #d97706; color: white; }
+    .hero-rank.normal { background: var(--gray-200); color: var(--gray-600); }
+    
+    .hero-info {
+      flex: 1;
+    }
+    
+    .hero-date {
+      font-weight: 600;
+      color: var(--primary);
+    }
+    
+    .hero-location {
+      font-size: 0.875rem;
+      color: var(--gray-500);
+    }
+    
+    /* 空状态 */
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--gray-400);
+    }
+    
+    .empty-icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo" onclick="showHome()">
+        <span>🔘</span>
+        <span>井盖英雄榜</span>
+      </a>
+      <div class="nav-links">
+        <span id="userInfo" style="display:none;">
+          <span id="userName"></span>
+          <button class="btn btn-outline" onclick="showUpload()">📤 上传井盖</button>
+          <button class="btn btn-outline" onclick="logout()">退出</button>
+        </span>
+        <span id="authButtons">
+          <button class="btn btn-outline" onclick="showLogin()">登录</button>
+          <button class="btn btn-primary" onclick="showRegister()">注册</button>
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主内容 -->
+  <main class="container" id="mainContent">
+    <!-- 统计 -->
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card">
+        <div class="stat-number" id="statManholes">-</div>
+        <div class="stat-label">井盖总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statUsers">-</div>
+        <div class="stat-label">英雄人数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statComments">-</div>
+        <div class="stat-label">评论数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statProvinces">-</div>
+        <div class="stat-label">覆盖省份</div>
+      </div>
+    </div>
+
+    <!-- 英雄榜TOP10 -->
+    <div class="hero-list" style="margin-bottom: 2rem;">
+      <div class="hero-list-header">
+        <div class="hero-list-title">🏆 最古老井盖排行榜 TOP 10</div>
+        <div style="font-size: 0.875rem; opacity: 0.8; margin-top: 0.5rem;">按生产日期从早到晚排序</div>
+      </div>
+      <div id="heroList"></div>
+    </div>
+
+    <!-- 筛选 -->
+    <div class="filter-section">
+      <div class="filter-title">🔍 筛选井盖</div>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label>省份</label>
+          <select class="form-control" id="filterProvince" onchange="loadCities()">
+            <option value="">全部省份</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>城市</label>
+          <select class="form-control" id="filterCity" onchange="loadDistricts()">
+            <option value="">全部城市</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>区县</label>
+          <select class="form-control" id="filterDistrict">
+            <option value="">全部区县</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>年份</label>
+          <select class="form-control" id="filterYear">
+            <option value="">全部年份</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>月份</label>
+          <select class="form-control" id="filterMonth">
+            <option value="">全部月份</option>
+            <option value="1">1月</option>
+            <option value="2">2月</option>
+            <option value="3">3月</option>
+            <option value="4">4月</option>
+            <option value="5">5月</option>
+            <option value="6">6月</option>
+            <option value="7">7月</option>
+            <option value="8">8月</option>
+            <option value="9">9月</option>
+            <option value="10">10月</option>
+            <option value="11">11月</option>
+            <option value="12">12月</option>
+          </select>
+        </div>
+        <div class="form-group" style="display: flex; align-items: flex-end;">
+          <button class="btn btn-primary" onclick="loadManholes()" style="width: 100%;">搜索</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 井盖列表 -->
+    <div id="manholeList">
+      <div class="loading">
+        <div class="spinner"></div>
+        <div>加载中...</div>
+      </div>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <!-- 登录模态框 -->
+  <div class="modal" id="loginModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">登录</h2>
+        <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>账号 *</label>
+            <input type="text" class="form-control" id="loginAccount" required placeholder="请输入账号">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>密码 *</label>
+            <input type="password" class="form-control" id="loginPassword" required placeholder="请输入密码">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1.5rem; padding: 0.75rem;">登录</button>
+        </form>
+        <p style="text-align: center; margin-top: 1rem; color: var(--gray-500);">
+          还没有账号？<a href="#" onclick="closeModal('loginModal'); showRegister();" style="color: var(--primary);">立即注册</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 注册模态框 -->
+  <div class="modal" id="registerModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">注册成为英雄</h2>
+        <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label>用户名 *</label>
+            <input type="text" class="form-control" id="regUsername" required placeholder="您的昵称">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>账号 *</label>
+            <input type="text" class="form-control" id="regAccount" required placeholder="用于登录">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>密码 *</label>
+            <input type="password" class="form-control" id="regPassword" required placeholder="至少6位">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>电话</label>
+            <input type="tel" class="form-control" id="regPhone" placeholder="选填">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>邮箱</label>
+            <input type="email" class="form-control" id="regEmail" placeholder="选填">
+          </div>
+          <div class="form-group" style="margin-top: 1rem;">
+            <label>所在省份 *</label>
+            <select class="form-control" id="regProvince" required onchange="loadRegCities()">
+              <option value="">请选择省份</option>
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+            <div class="form-group">
+              <label>城市</label>
+              <select class="form-control" id="regCity">
+                <option value="">请选择城市</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>区县</label>
+              <select class="form-control" id="regDistrict">
+                <option value="">请选择区县</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 1.5rem; padding: 0.75rem;">注册</button>
+        </form>
+        <p style="text-align: center; margin-top: 1rem; color: var(--gray-500);">
+          已有账号？<a href="#" onclick="closeModal('registerModal'); showLogin();" style="color: var(--primary);">立即登录</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上传模态框 -->
+  <div class="modal" id="uploadModal">
+    <div class="modal-content" style="max-width: 700px;">
+      <div class="modal-header">
+        <h2 class="modal-title">📤 上传井盖</h2>
+        <button class="modal-close" onclick="closeModal('uploadModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form class="upload-form" onsubmit="handleUpload(event)">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label>井盖照片 *（必填）</label>
+              <div class="photo-upload" id="coverPhotoUpload" onclick="document.getElementById('coverPhoto').click()">
+                <div class="photo-upload-icon">📷</div>
+                <div class="photo-upload-text">点击上传井盖照片</div>
+              </div>
+              <input type="file" id="coverPhoto" accept="image/*" style="display:none" onchange="previewImage(this, 'coverPhotoUpload')">
+            </div>
+            <div class="form-group">
+              <label>周围环境照片（选填）</label>
+              <div class="photo-upload" id="envPhotoUpload" onclick="document.getElementById('envPhoto').click()">
+                <div class="photo-upload-icon">🏞️</div>
+                <div class="photo-upload-text">点击上传环境照片</div>
+              </div>
+              <input type="file" id="envPhoto" accept="image/*" style="display:none" onchange="previewImage(this, 'envPhotoUpload')">
+            </div>
+          </div>
+          
+          <div class="form-row" style="margin-top: 1.5rem;">
+            <div class="form-group">
+              <label>生产年份 *</label>
+              <select class="form-control" id="uploadYear" required>
+                <option value="">请选择年份</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>生产月份 *</label>
+              <select class="form-control" id="uploadMonth" required>
+                <option value="">请选择月份</option>
+                <option value="1">1月</option>
+                <option value="2">2月</option>
+                <option value="3">3月</option>
+                <option value="4">4月</option>
+                <option value="5">5月</option>
+                <option value="6">6月</option>
+                <option value="7">7月</option>
+                <option value="8">8月</option>
+                <option value="9">9月</option>
+                <option value="10">10月</option>
+                <option value="11">11月</option>
+                <option value="12">12月</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>省份 *</label>
+              <select class="form-control" id="uploadProvince" required onchange="loadUploadCities()">
+                <option value="">请选择省份</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>城市</label>
+              <select class="form-control" id="uploadCity" onchange="loadUploadDistricts()">
+                <option value="">请选择城市</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>区县</label>
+              <select class="form-control" id="uploadDistrict">
+                <option value="">请选择区县</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label>材质</label>
+              <select class="form-control" id="uploadMaterial">
+                <option value="">请选择材质</option>
+                <option value="金属">金属</option>
+                <option value="玻璃钢">玻璃钢</option>
+                <option value="混凝土">混凝土</option>
+                <option value="其他">其他</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>经纬度</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="text" class="form-control" id="uploadLat" placeholder="纬度" readonly>
+                <input type="text" class="form-control" id="uploadLng" placeholder="经度" readonly>
+                <button type="button" class="btn btn-outline" onclick="getLocation()">📍定位</button>
+              </div>
+            </div>
+          </div>
+          
+          <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 1.5rem; padding: 0.75rem;">提交上传</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 详情模态框 -->
+  <div class="modal" id="detailModal">
+    <div class="modal-content" style="max-width: 800px;">
+      <div class="modal-header">
+        <h2 class="modal-title">井盖详情</h2>
+        <button class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="detailBody">
+        <!-- 动态填充 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API配置 - 部署时修改为实际后端地址
+    const API_BASE = window.location.hostname === 'localhost' 
+      ? 'http://localhost:3000/api' 
+      : 'https://your-backend-url.onrender.com/api'; // 替换为你的后端地址
+    
+    let currentPage = 1;
+    let currentManholeId = null;
+    
+    // 省市区数据
+    const REGIONS = {
+      '北京市': { cities: ['北京市'], districts: { '北京市': ['东城区', '西城区', '朝阳区', '丰台区', '石景山区', '海淀区', '门头沟区', '房山区', '通州区', '顺义区', '昌平区', '大兴区', '怀柔区', '平谷区', '密云区', '延庆区'] }},
+      '上海市': { cities: ['上海市'], districts: { '上海市': ['黄浦区', '徐汇区', '长宁区', '静安区', '普陀区', '虹口区', '杨浦区', '闵行区', '宝山区', '嘉定区', '浦东新区', '金山区', '松江区', '青浦区', '奉贤区', '崇明区'] }},
+      '广东省': { cities: ['广州市', '深圳市', '珠海市', '汕头市', '佛山市', '韶关市', '湛江市', '肇庆市', '江门市', '茂名市', '惠州市', '梅州市', '汕尾市', '河源市', '阳江市', '清远市', '东莞市', '中山市', '潮州市', '揭阳市', '云浮市'], districts: {} },
+      '江苏省': { cities: ['南京市', '无锡市', '徐州市', '常州市', '苏州市', '南通市', '连云港市', '淮安市', '盐城市', '扬州市', '镇江市', '泰州市', '宿迁市'], districts: {} },
+      '浙江省': { cities: ['杭州市', '宁波市', '温州市', '嘉兴市', '湖州市', '绍兴市', '金华市', '衢州市', '舟山市', '台州市', '丽水市'], districts: {} },
+      '山东省': { cities: ['济南市', '青岛市', '淄博市', '枣庄市', '东营市', '烟台市', '潍坊市', '济宁市', '泰安市', '威海市', '日照市', '临沂市', '德州市', '聊城市', '滨州市', '菏泽市'], districts: {} },
+      '河南省': { cities: ['郑州市', '开封市', '洛阳市', '平顶山市', '安阳市', '鹤壁市', '新乡市', '焦作市', '濮阳市', '许昌市', '漯河市', '三门峡市', '南阳市', '商丘市', '信阳市', '周口市', '驻马店市'], districts: {} },
+      '四川省': { cities: ['成都市', '自贡市', '攀枝花市', '泸州市', '德阳市', '绵阳市', '广元市', '遂宁市', '内江市', '乐山市', '南充市', '眉山市', '宜宾市', '广安市', '达州市', '雅安市', '巴中市', '资阳市'], districts: {} },
+      '湖北省': { cities: ['武汉市', '黄石市', '十堰市', '宜昌市', '襄阳市', '鄂州市', '荆门市', '孝感市', '荆州市', '黄冈市', '咸宁市', '随州市', '恩施州'], districts: {} },
+      '湖南省': { cities: ['长沙市', '株洲市', '湘潭市', '衡阳市', '邵阳市', '岳阳市', '常德市', '张家界市', '益阳市', '郴州市', '永州市', '怀化市', '娄底市', '湘西州'], districts: {} },
+      '河北省': { cities: ['石家庄市', '唐山市', '秦皇岛市', '邯郸市', '邢台市', '保定市', '张家口市', '承德市', '沧州市', '廊坊市', '衡水市'], districts: {} },
+      '山西省': { cities: ['太原市', '大同市', '阳泉市', '长治市', '晋城市', '朔州市', '晋中市', '运城市', '忻州市', '临汾市', '吕梁市'], districts: {} },
+      '陕西省': { cities: ['西安市', '铜川市', '宝鸡市', '咸阳市', '渭南市', '延安市', '汉中市', '榆林市', '安康市', '商洛市'], districts: {} },
+      '辽宁省': { cities: ['沈阳市', '大连市', '鞍山市', '抚顺市', '本溪市', '丹东市', '锦州市', '营口市', '阜新市', '辽阳市', '盘锦市', '铁岭市', '朝阳市', '葫芦岛市'], districts: {} },
+      '吉林省': { cities: ['长春市', '吉林市', '四平市', '辽源市', '通化市', '白山市', '松原市', '白城市', '延边州'], districts: {} },
+      '黑龙江省': { cities: ['哈尔滨市', '齐齐哈尔市', '鸡西市', '鹤岗市', '双鸭山市', '大庆市', '伊春市', '佳木斯市', '七台河市', '牡丹江市', '黑河市', '绥化市', '大兴安岭地区'], districts: {} },
+      '安徽省': { cities: ['合肥市', '芜湖市', '蚌埠市', '淮南市', '马鞍山市', '淮北市', '铜陵市', '安庆市', '黄山市', '滁州市', '阜阳市', '宿州市', '六安市', '亳州市', '池州市', '宣城市'], districts: {} },
+      '福建省': { cities: ['福州市', '厦门市', '莆田市', '三明市', '泉州市', '漳州市', '南平市', '龙岩市', '宁德市'], districts: {} },
+      '江西省': { cities: ['南昌市', '景德镇市', '萍乡市', '九江市', '新余市', '鹰潭市', '赣州市', '吉安市', '宜春市', '抚州市', '上饶市'], districts: {} },
+      '云南省': { cities: ['昆明市', '曲靖市', '玉溪市', '保山市', '昭通市', '丽江市', '普洱市', '临沧市', '楚雄州', '红河州', '文山州', '西双版纳州', '大理州', '德宏州', '怒江州', '迪庆州'], districts: {} },
+      '贵州省': { cities: ['贵阳市', '六盘水市', '遵义市', '安顺市', '毕节市', '铜仁市', '黔西南州', '黔东南州', '黔南州'], districts: {} },
+      '甘肃省': { cities: ['兰州市', '嘉峪关市', '金昌市', '白银市', '天水市', '武威市', '张掖市', '平凉市', '酒泉市', '庆阳市', '定西市', '陇南市', '临夏州', '甘南州'], districts: {} },
+      '青海省': { cities: ['西宁市', '海东市', '海北州', '黄南州', '海南州', '果洛州', '玉树州', '海西州'], districts: {} },
+      '内蒙古自治区': { cities: ['呼和浩特市', '包头市', '乌海市', '赤峰市', '通辽市', '鄂尔多斯市', '呼伦贝尔市', '巴彦淖尔市', '乌兰察布市', '兴安盟', '锡林郭勒盟', '阿拉善盟'], districts: {} },
+      '广西壮族自治区': { cities: ['南宁市', '柳州市', '桂林市', '梧州市', '北海市', '防城港市', '钦州市', '贵港市', '玉林市', '百色市', '贺州市', '河池市', '来宾市', '崇左市'], districts: {} },
+      '西藏自治区': { cities: ['拉萨市', '日喀则市', '昌都市', '林芝市', '山南市', '那曲市', '阿里地区'], districts: {} },
+      '宁夏回族自治区': { cities: ['银川市', '石嘴山市', '吴忠市', '固原市', '中卫市'], districts: {} },
+      '新疆维吾尔自治区': { cities: ['乌鲁木齐市', '克拉玛依市', '吐鲁番市', '哈密市', '昌吉州', '博尔塔拉州', '巴音郭楞州', '阿克苏地区', '克孜勒苏州', '喀什地区', '和田地区', '伊犁州', '塔城地区', '阿勒泰地区'], districts: {} },
+      '海南省': { cities: ['海口市', '三亚市', '三沙市', '儋州市'], districts: {} },
+      '天津市': { cities: ['天津市'], districts: { '天津市': ['和平区', '河东区', '河西区', '南开区', '河北区', '红桥区', '东丽区', '西青区', '津南区', '北辰区', '武清区', '宝坻区', '滨海新区', '宁河区', '静海区', '蓟州区'] }},
+      '重庆市': { cities: ['重庆市'], districts: { '重庆市': ['万州区', '涪陵区', '渝中区', '大渡口区', '江北区', '沙坪坝区', '九龙坡区', '南岸区', '北碚区', '渝北区', '巴南区', '黔江区', '长寿区', '江津区', '合川区', '永川区', '南川区', '璧山区', '铜梁区', '潼南区', '荣昌区'] }},
+      '香港特别行政区': { cities: ['香港'], districts: {} },
+      '澳门特别行政区': { cities: ['澳门'], districts: {} },
+      '台湾省': { cities: ['台北市', '高雄市', '台南市', '台中市', '桃园市', '新北市', '基隆市', '新竹市', '嘉义市'], districts: {} }
+    };
+    
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      initYearSelects();
+      initProvinceSelects();
+      checkAuth();
+      loadStats();
+      loadManholes();
+    });
+    
+    // 初始化年份选择
+    function initYearSelects() {
+      const yearSelects = ['filterYear', 'uploadYear'];
+      const currentYear = new Date().getFullYear();
+      yearSelects.forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+          for (let year = currentYear; year >= 1950; year--) {
+            select.innerHTML += `<option value="${year}">${year}年</option>`;
+          }
+        }
+      });
+    }
+    
+    // 初始化省份选择
+    function initProvinceSelects() {
+      const selects = ['filterProvince', 'regProvince', 'uploadProvince'];
+      selects.forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+          Object.keys(REGIONS).forEach(province => {
+            select.innerHTML += `<option value="${province}">${province}</option>`;
+          });
+        }
+      });
+    }
+    
+    // 加载城市
+    function loadCities() {
+      const province = document.getElementById('filterProvince').value;
+      const citySelect = document.getElementById('filterCity');
+      citySelect.innerHTML = '<option value="">全部城市</option>';
+      
+      if (province && REGIONS[province]) {
+        REGIONS[province].cities.forEach(city => {
+          citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+        });
+      }
+      document.getElementById('filterDistrict').innerHTML = '<option value="">全部区县</option>';
+    }
+    
+    function loadDistricts() {
+      const province = document.getElementById('filterProvince').value;
+      const city = document.getElementById('filterCity').value;
+      const districtSelect = document.getElementById('filterDistrict');
+      districtSelect.innerHTML = '<option value="">全部区县</option>';
+      
+      if (province && city && REGIONS[province]?.districts?.[city]) {
+        REGIONS[province].districts[city].forEach(district => {
+          districtSelect.innerHTML += `<option value="${district}">${district}</option>`;
+        });
+      }
+    }
+    
+    function loadRegCities() {
+      const province = document.getElementById('regProvince').value;
+      const citySelect = document.getElementById('regCity');
+      citySelect.innerHTML = '<option value="">请选择城市</option>';
+      
+      if (province && REGIONS[province]) {
+        REGIONS[province].cities.forEach(city => {
+          citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+        });
+      }
+    }
+    
+    function loadUploadCities() {
+      const province = document.getElementById('uploadProvince').value;
+      const citySelect = document.getElementById('uploadCity');
+      citySelect.innerHTML = '<option value="">请选择城市</option>';
+      
+      if (province && REGIONS[province]) {
+        REGIONS[province].cities.forEach(city => {
+          citySelect.innerHTML += `<option value="${city}">${city}</option>`;
+        });
+      }
+      document.getElementById('uploadDistrict').innerHTML = '<option value="">请选择区县</option>';
+    }
+    
+    function loadUploadDistricts() {
+      const province = document.getElementById('uploadProvince').value;
+      const city = document.getElementById('uploadCity').value;
+      const districtSelect = document.getElementById('uploadDistrict');
+      districtSelect.innerHTML = '<option value="">请选择区县</option>';
+      
+      if (province && city && REGIONS[province]?.districts?.[city]) {
+        REGIONS[province].districts[city].forEach(district => {
+          districtSelect.innerHTML += `<option value="${district}">${district}</option>`;
+        });
+      }
+    }
+    
+    // 检查登录状态
+    function checkAuth() {
+      const token = localStorage.getItem('token');
+      const user = JSON.parse(localStorage.getItem('user') || 'null');
+      
+      if (token && user) {
+        document.getElementById('authButtons').style.display = 'none';
+        document.getElementById('userInfo').style.display = 'flex';
+        document.getElementById('userName').textContent = user.username;
+      } else {
+        document.getElementById('authButtons').style.display = 'flex';
+        document.getElementById('userInfo').style.display = 'none';
+      }
+    }
+    
+    // 加载统计数据
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/stats`);
+        const data = await res.json();
+        
+        document.getElementById('statManholes').textContent = data.totalManholes || 0;
+        document.getElementById('statUsers').textContent = data.totalUsers || 0;
+        document.getElementById('statComments').textContent = data.totalComments || 0;
+        document.getElementById('statProvinces').textContent = data.provinceStats?.length || 0;
+        
+        // 英雄榜
+        const heroList = document.getElementById('heroList');
+        if (data.oldestManholes && data.oldestManholes.length > 0) {
+          heroList.innerHTML = data.oldestManholes.map((m, i) => {
+            const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal';
+            const location = [m.province, m.city, m.district].filter(Boolean).join(' ');
+            return `
+              <div class="hero-item" onclick="showDetail('${m.id}')">
+                <div class="hero-rank ${rankClass}">${i + 1}</div>
+                <div class="hero-info">
+                  <div class="hero-date">${m.production_year}年${m.production_month}月</div>
+                  <div class="hero-location">📍 ${location} · 上传者: ${m.username}</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          heroList.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div>暂无数据，快来上传第一个井盖吧！</div></div>';
+        }
+      } catch (error) {
+        console.error('加载统计失败:', error);
+      }
+    }
+    
+    // 加载井盖列表
+    async function loadManholes(page = 1) {
+      currentPage = page;
+      const params = new URLSearchParams();
+      
+      const province = document.getElementById('filterProvince').value;
+      const city = document.getElementById('filterCity').value;
+      const district = document.getElementById('filterDistrict').value;
+      const year = document.getElementById('filterYear').value;
+      const month = document.getElementById('filterMonth').value;
+      
+      if (province) params.append('province', province);
+      if (city) params.append('city', city);
+      if (district) params.append('district', district);
+      if (year) params.append('year', year);
+      if (month) params.append('month', month);
+      params.append('page', page);
+      params.append('limit', 12);
+      
+      document.getElementById('manholeList').innerHTML = '<div class="loading"><div class="spinner"></div><div>加载中...</div></div>';
+      
+      try {
+        const res = await fetch(`${API_BASE}/manholes?${params}`);
+        const data = await res.json();
+        
+        if (data.manholes && data.manholes.length > 0) {
+          document.getElementById('manholeList').innerHTML = `
+            <div class="manhole-grid">
+              ${data.manholes.map((m, i) => {
+                const location = [m.province, m.city, m.district].filter(Boolean).join(' ');
+                const rank = (page - 1) * 12 + i + 1;
+                return `
+                  <div class="manhole-card-wrapper">
+                    <div class="manhole-rank">#${rank}</div>
+                    <div class="manhole-card" onclick="showDetail('${m.id}')">
+                      <img class="manhole-image" src="${m.cover_photo}" alt="井盖" loading="lazy">
+                      <div class="manhole-info">
+                        <div class="manhole-date">📅 ${m.production_year}年${m.production_month}月</div>
+                        <div class="manhole-location">📍 ${location}</div>
+                        <div class="manhole-meta">
+                          <span>材质: ${m.material || '未知'}</span>
+                          <span>上传: ${m.username}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          
+          // 分页
+          const totalPages = Math.ceil(data.total / 12);
+          let paginationHtml = '';
+          
+          if (totalPages > 1) {
+            paginationHtml = `<button ${page <= 1 ? 'disabled' : ''} onclick="loadManholes(${page - 1})">上一页</button>`;
+            
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+              paginationHtml += `<button class="${i === page ? 'active' : ''}" onclick="loadManholes(${i})">${i}</button>`;
+            }
+            
+            if (totalPages > 5) {
+              paginationHtml += `<button disabled>...</button>`;
+              paginationHtml += `<button onclick="loadManholes(${totalPages})">${totalPages}</button>`;
+            }
+            
+            paginationHtml += `<button ${page >= totalPages ? 'disabled' : ''} onclick="loadManholes(${page + 1})">下一页</button>`;
+          }
+          
+          document.getElementById('pagination').innerHTML = paginationHtml;
+        } else {
+          document.getElementById('manholeList').innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">🔍</div>
+              <div>没有找到符合条件的井盖</div>
+              <div style="margin-top: 0.5rem; font-size: 0.875rem;">试试其他筛选条件，或上传一个新井盖吧！</div>
+            </div>
+          `;
+        }
+      } catch (error) {
+        console.error('加载井盖失败:', error);
+        document.getElementById('manholeList').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">❌</div>
+            <div>加载失败，请检查网络连接</div>
+            <button class="btn btn-primary" style="margin-top: 1rem;" onclick="loadManholes()">重试</button>
+          </div>
+        `;
+      }
+    }
+    
+    // 显示详情
+    async function showDetail(id) {
+      currentManholeId = id;
+      document.getElementById('detailBody').innerHTML = '<div class="loading"><div class="spinner"></div><div>加载中...</div></div>';
+      openModal('detailModal');
+      
+      try {
+        const res = await fetch(`${API_BASE}/manholes/${id}`);
+        const data = await res.json();
+        const m = data.manhole;
+        
+        const location = [m.province, m.city, m.district].filter(Boolean).join(' ');
+        
+        document.getElementById('detailBody').innerHTML = `
+          <img class="detail-image" src="${m.cover_photo}" alt="井盖照片">
+          ${m.environment_photo ? `<img class="detail-image" src="${m.environment_photo}" alt="环境照片" style="margin-top: 1rem;">` : ''}
+          
+          <div class="detail-section">
+            <h3>📅 生产日期</h3>
+            <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">${m.production_year}年${m.production_month}月</p>
+          </div>
+          
+          <div class="detail-section">
+            <h3>📍 所在位置</h3>
+            <p>${location}</p>
+            ${m.latitude && m.longitude ? `<p style="color: var(--gray-500); font-size: 0.875rem;">坐标: ${m.latitude.toFixed(6)}, ${m.longitude.toFixed(6)}</p>` : ''}
+          </div>
+          
+          <div class="detail-section">
+            <h3>🔧 材质</h3>
+            <p>${m.material || '未知'}</p>
+          </div>
+          
+          <div class="detail-section">
+            <h3>👤 上传者</h3>
+            <p>${m.username} · ${new Date(m.created_at).toLocaleDateString()}</p>
+          </div>
+          
+          <div class="detail-section">
+            <h3>💬 评论 (${await getCommentCount(id)})</h3>
+            <div id="commentsContainer"></div>
+            <div class="comment-form">
+              <textarea id="newComment" placeholder="写下你的评论..."></textarea>
+              <button class="btn btn-primary" style="margin-top: 0.5rem;" onclick="submitComment()">发表评论</button>
+            </div>
+          </div>
+        `;
+        
+        loadComments(id);
+      } catch (error) {
+        console.error('加载详情失败:', error);
+        document.getElementById('detailBody').innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><div>加载失败</div></div>';
+      }
+    }
+    
+    async function getCommentCount(id) {
+      try {
+        const res = await fetch(`${API_BASE}/manholes/${id}/comments`);
+        const data = await res.json();
+        return countAllComments(data.comments);
+      } catch {
+        return 0;
+      }
+    }
+    
+    function countAllComments(comments) {
+      let count = comments.length;
+      comments.forEach(c => {
+        if (c.replies && c.replies.length > 0) {
+          count += countAllComments(c.replies);
+        }
+      });
+      return count;
+    }
+    
+    // 加载评论
+    async function loadComments(manholeId) {
+      try {
+        const res = await fetch(`${API_BASE}/manholes/${manholeId}/comments`);
+        const data = await res.json();
+        document.getElementById('commentsContainer').innerHTML = renderComments(data.comments);
+      } catch (error) {
+        console.error('加载评论失败:', error);
+      }
+    }
+    
+    function renderComments(comments, level = 0) {
+      if (!comments || comments.length === 0) {
+        return '<div style="color: var(--gray-400); padding: 1rem;">暂无评论，快来抢沙发吧！</div>';
+      }
+      
+      return comments.map(c => `
+        <div class="comment-item" style="margin-left: ${level * 1}rem;">
+          <div class="comment-header">
+            <span class="comment-author">${c.username}</span>
+            <span class="comment-time">${new Date(c.created_at).toLocaleString()}</span>
+          </div>
+          <div class="comment-content">${escapeHtml(c.content)}</div>
+          <div class="comment-actions">
+            <button onclick="replyTo('${c.id}', '${c.username}')">回复</button>
+          </div>
+          ${c.replies && c.replies.length > 0 ? `<div class="replies">${renderComments(c.replies, level + 1)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+    
+    let replyingTo = null;
+    
+    function replyTo(commentId, username) {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('请先登录', 'error');
+        showLogin();
+        return;
+      }
+      
+      replyingTo = commentId;
+      document.getElementById('newComment').placeholder = `回复 ${username}...`;
+      document.getElementById('newComment').focus();
+    }
+    
+    // 提交评论
+    async function submitComment() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('请先登录', 'error');
+        showLogin();
+        return;
+      }
+      
+      const content = document.getElementById('newComment').value.trim();
+      if (!content) {
+        showToast('请输入评论内容', 'error');
+        return;
+      }
+      
+      try {
+        const res = await fetch(`${API_BASE}/manholes/${currentManholeId}/comments`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            content,
+            parent_id: replyingTo
+          })
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          showToast('评论成功', 'success');
+          document.getElementById('newComment').value = '';
+          replyingTo = null;
+          document.getElementById('newComment').placeholder = '写下你的评论...';
+          loadComments(currentManholeId);
+        } else {
+          showToast(data.error || '评论失败', 'error');
+        }
+      } catch (error) {
+        showToast('网络错误', 'error');
+      }
+    }
+    
+    // 预览图片
+    function previewImage(input, uploadDivId) {
+      const file = input.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const uploadDiv = document.getElementById(uploadDivId);
+          uploadDiv.innerHTML = `<img src="${e.target.result}" alt="预览">`;
+          uploadDiv.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+    
+    // 获取位置
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            document.getElementById('uploadLat').value = position.coords.latitude.toFixed(6);
+            document.getElementById('uploadLng').value = position.coords.longitude.toFixed(6);
+            showToast('定位成功', 'success');
+          },
+          (error) => {
+            showToast('定位失败: ' + error.message, 'error');
+          }
+        );
+      } else {
+        showToast('浏览器不支持定位', 'error');
+      }
+    }
+    
+    // 登录
+    async function handleLogin(e) {
+      e.preventDefault();
+      
+      const account = document.getElementById('loginAccount').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      try {
+        const res = await fetch(`${API_BASE}/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ account, password })
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          showToast('登录成功', 'success');
+          closeModal('loginModal');
+          checkAuth();
+          loadStats();
+        } else {
+          showToast(data.error || '登录失败', 'error');
+        }
+      } catch (error) {
+        showToast('网络错误', 'error');
+      }
+    }
+    
+    // 注册
+    async function handleRegister(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('regUsername').value;
+      const account = document.getElementById('regAccount').value;
+      const password = document.getElementById('regPassword').value;
+      const phone = document.getElementById('regPhone').value;
+      const email = document.getElementById('regEmail').value;
+      const province = document.getElementById('regProvince').value;
+      const city = document.getElementById('regCity').value;
+      const district = document.getElementById('regDistrict').value;
+      
+      try {
+        const res = await fetch(`${API_BASE}/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, account, password, phone, email, province, city, district })
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('user', JSON.stringify(data.user));
+          showToast('注册成功', 'success');
+          closeModal('registerModal');
+          checkAuth();
+        } else {
+          showToast(data.error || '注册失败', 'error');
+        }
+      } catch (error) {
+        showToast('网络错误', 'error');
+      }
+    }
+    
+    // 上传井盖
+    async function handleUpload(e) {
+      e.preventDefault();
+      
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('请先登录', 'error');
+        showLogin();
+        return;
+      }
+      
+      const coverPhoto = document.getElementById('coverPhoto').files[0];
+      if (!coverPhoto) {
+        showToast('请上传井盖照片', 'error');
+        return;
+      }
+      
+      const production_year = document.getElementById('uploadYear').value;
+      const production_month = document.getElementById('uploadMonth').value;
+      const province = document.getElementById('uploadProvince').value;
+      
+      if (!production_year || !production_month || !province) {
+        showToast('请填写所有必填项', 'error');
+        return;
+      }
+      
+      const formData = new FormData();
+      formData.append('cover_photo', coverPhoto);
+      
+      const envPhoto = document.getElementById('envPhoto').files[0];
+      if (envPhoto) {
+        formData.append('environment_photo', envPhoto);
+      }
+      
+      formData.append('production_year', production_year);
+      formData.append('production_month', production_month);
+      formData.append('province', province);
+      formData.append('city', document.getElementById('uploadCity').value);
+      formData.append('district', document.getElementById('uploadDistrict').value);
+      formData.append('latitude', document.getElementById('uploadLat').value);
+      formData.append('longitude', document.getElementById('uploadLng').value);
+      formData.append('material', document.getElementById('uploadMaterial').value);
+      
+      try {
+        const res = await fetch(`${API_BASE}/manholes`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData
+        });
+        
+        const data = await res.json();
+        if (data.success) {
+          showToast('上传成功！感谢您的贡献', 'success');
+          closeModal('uploadModal');
+          resetUploadForm();
+          loadStats();
+          loadManholes();
+        } else {
+          showToast(data.error || '上传失败', 'error');
+        }
+      } catch (error) {
+        showToast('网络错误', 'error');
+      }
+    }
+    
+    function resetUploadForm() {
+      document.getElementById('coverPhoto').value = '';
+      document.getElementById('envPhoto').value = '';
+      document.getElementById('uploadYear').value = '';
+      document.getElementById('uploadMonth').value = '';
+      document.getElementById('uploadProvince').value = '';
+      document.getElementById('uploadCity').innerHTML = '<option value="">请选择城市</option>';
+      document.getElementById('uploadDistrict').innerHTML = '<option value="">请选择区县</option>';
+      document.getElementById('uploadLat').value = '';
+      document.getElementById('uploadLng').value = '';
+      document.getElementById('uploadMaterial').value = '';
+      
+      document.getElementById('coverPhotoUpload').innerHTML = '<div class="photo-upload-icon">📷</div><div class="photo-upload-text">点击上传井盖照片</div>';
+      document.getElementById('coverPhotoUpload').classList.remove('has-image');
+      document.getElementById('envPhotoUpload').innerHTML = '<div class="photo-upload-icon">🏞️</div><div class="photo-upload-text">点击上传环境照片</div>';
+      document.getElementById('envPhotoUpload').classList.remove('has-image');
+    }
+    
+    // 退出登录
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      checkAuth();
+      showToast('已退出登录', 'success');
+    }
+    
+    // 模态框控制
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+    }
+    
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+    
+    function showLogin() {
+      openModal('loginModal');
+    }
+    
+    function showRegister() {
+      openModal('registerModal');
+    }
+    
+    function showUpload() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        showToast('请先登录', 'error');
+        showLogin();
+        return;
+      }
+      openModal('uploadModal');
+    }
+    
+    function showHome() {
+      loadManholes();
+    }
+    
+    // Toast提示
+    function showToast(message, type = '') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+    
+    // 点击模态框外部关闭
+    document.querySelectorAll('.modal').forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
